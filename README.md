@@ -54,6 +54,7 @@ Package: `app/src/main/java/com/aumomobile/app/`
 | `auth/`                  | Login (screen, viewmodel, API) + helper biometrik                                                                                                                                                                                                                                                                                                 |
 | `coa/`                   | Chart of Accounts (daftar akun)                                                                                                                                                                                                                                                                                                                   |
 | `core/`                  | Kelas `Application`, formatter mata uang, `SyncManager` (placeholder sinkronisasi offline, belum diimplementasikan)                                                                                                                                                                                                                               |
+| `correctingentry/`       | Correcting Entry (jurnal koreksi): pilih entri yang salah, lalu form koreksi memakai `journalentry/` dalam mode koreksi (baris entri asli dibalik, disimpan lewat endpoint create yang sama) |
 | `crashlog/`              | Penangkap crash kustom (uncaught exception handler) + layar untuk melihat log crash tersimpan                                                                                                                                                                                                                                                     |
 | `dashboard/`             | Layar dashboard/ringkasan setelah login                                                                                                                                                                                                                                                                                                           |
 | `data/`                  | `DbConnectionManager` — pemantau status koneksi ke backend (heartbeat, karena Render free-tier bisa sleep). Heartbeat sengaja seumur proses aplikasi, bukan seumur satu Activity                                                                                                                                                                  |
@@ -76,7 +77,3 @@ Di luar `app/`: `gradle/` (Gradle Wrapper), `build.gradle.kts` &
 ## Batasan platform
 
 Hanya menyasar Android — tidak ada dan tidak direncanakan target iOS.
-
-## Note
-
-Perbaiki penggunaan plurar. Khususnya di general ledgers
