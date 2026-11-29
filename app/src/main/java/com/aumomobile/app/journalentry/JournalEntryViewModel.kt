@@ -60,6 +60,17 @@ class JournalEntryViewModel : ViewModel() {
     var updateResult: Boolean? by mutableStateOf(null)
         private set
 
+    // --- Mode Correcting Entry ---
+    // Id entri sumber yang dikoreksi; null berarti form biasa (create/edit).
+    var correctingSourceId: Int? = null
+        private set
+    var correctingSourceNumber: String by mutableStateOf("")
+        private set
+
+    // Penjaga rotasi layar: Activity memanggil initFor() di setiap onCreate,
+    // sehingga baris hasil edit pengguna tidak boleh ditimpa ulang.
+    private var correctionInitialized = false
+
     // Dipanggil oleh Activity setelah menampilkan Snackbar/navigasi, supaya
     // sinyal ini tidak "nyangkut" dan terpicu ulang tiap recomposition
     // Compose (mis. tiap kali user mengetik di baris lain).
@@ -75,13 +86,17 @@ class JournalEntryViewModel : ViewModel() {
         updateResult = null
     }
 
-    fun initFor(entryId: Int?) {
+    fun initFor(
+        entryId: Int?,
+        correctingSourceId: Int? = null,
+    ) {
         this.entryId = entryId
+        this.correctingSourceId = correctingSourceId
         loadActiveAccounts()
-        if (entryId != null) {
-            loadById(entryId)
-        } else {
-            refreshNextTransactionNumber()
+        when {
+            entryId != null -> loadById(entryId)
+            correctingSourceId != null -> if (!correctionInitialized) loadCorrectionSource(correctingSourceId)
+            else -> refreshNextTransactionNumber()
         }
     }
 
@@ -151,6 +166,47 @@ class JournalEntryViewModel : ViewModel() {
             lines.add(JournalLineDraft(l.accountId, l.lineDescription ?: "", formatAmount(l.debit), formatAmount(l.credit)))
         }
         if (lines.isEmpty()) lines.add(JournalLineDraft())
+    }
+
+    // Correcting Entry: entri sumber dimuat lalu dibalik (debit <-> kredit)
+    // sebagai baris awal. Pengguna menambahkan baris pencatatan yang benar,
+    // kemudian menyimpan lewat endpoint create yang sama (tanpa endpoint baru).
+    private fun loadCorrectionSource(id: Int) {
+        viewModelScope.launch {
+            try {
+                val source = api.getById(id).safeBody<JournalEntryDetailResponse>().entry
+                if (source == null) {
+                    errorMessage = "Entri yang akan dikoreksi tidak ditemukan."
+                    return@launch
+                }
+                bindCorrectionSource(source)
+                refreshNextTransactionNumber()
+            } catch (t: Throwable) {
+                com.aumomobile.app.crashlog.AppLogger.error("JournalEntryViewModel", "Error tertangkap", t)
+                errorMessage = t.message ?: "Koneksi gagal"
+            }
+        }
+    }
+
+    private fun bindCorrectionSource(source: JournalEntryDetail) {
+        // Tipe mengikuti entri sumber agar koreksi tampil di laporan yang sama
+        // (Adjusting dikoreksi dengan Adjusting); tetap bisa diubah di form.
+        _journalType = JOURNAL_TYPES.firstOrNull { it == source.journalType } ?: JOURNAL_TYPES.first()
+        _entryDate = Calendar.getInstance()
+        correctingSourceNumber = source.transactionNumber
+        lines.clear()
+        source.lines.sortedBy { it.lineOrder }.forEach { l ->
+            lines.add(
+                JournalLineDraft(
+                    accountId = l.accountId,
+                    description = "Koreksi ${source.transactionNumber}",
+                    debit = formatAmount(l.credit),
+                    credit = formatAmount(l.debit),
+                ),
+            )
+        }
+        if (lines.isEmpty()) lines.add(JournalLineDraft())
+        correctionInitialized = true
     }
 
     // Nilai existing dari API berupa Double (mis. 150000.0) — dikonversi ke
