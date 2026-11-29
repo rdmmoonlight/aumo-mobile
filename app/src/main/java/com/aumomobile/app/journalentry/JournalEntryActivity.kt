@@ -21,6 +21,9 @@ class JournalEntryActivity : ComponentActivity() {
     companion object {
         const val EXTRA_ENTRY_ID = "extra_entry_id"
 
+        // Id entri yang akan dikoreksi (mode Correcting Entry).
+        const val EXTRA_CORRECTING_ENTRY_ID = "extra_correcting_entry_id"
+
         // Jeda singkat agar Snackbar konfirmasi sempat terbaca sebelum
         // layar ditutup (Snackbar ikut hilang bersama Activity).
         private const val CLOSE_DELAY_MS = 1_200L
@@ -32,7 +35,8 @@ class JournalEntryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val entryId = intent.getIntExtra(EXTRA_ENTRY_ID, -1).takeIf { it != -1 }
-        viewModel.initFor(entryId)
+        val correctingId = intent.getIntExtra(EXTRA_CORRECTING_ENTRY_ID, -1).takeIf { it != -1 }
+        viewModel.initFor(entryId, correctingId)
 
         setContent {
             val errorMessage = viewModel.errorMessage
@@ -46,7 +50,7 @@ class JournalEntryActivity : ComponentActivity() {
             // ketikan di baris lain me-recompose seluruh layar ini).
             LaunchedEffect(saveResult) {
                 if (saveResult != null) {
-                    confirmationMessage = "Entry saved"
+                    confirmationMessage = if (correctingId != null) "Correcting entry saved" else "Entry saved"
                     delay(CLOSE_DELAY_MS)
                     finish()
                 }
@@ -65,7 +69,12 @@ class JournalEntryActivity : ComponentActivity() {
             AumoTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
                     JournalEntryScreen(
-                        pageTitle = if (entryId == null) "Journal Entry" else "Edit Journal Entry",
+                        pageTitle =
+                            when {
+                                entryId != null -> "Edit Journal Entry"
+                                correctingId != null -> "Correcting Entry"
+                                else -> "Journal Entry"
+                            },
                         journalType = viewModel.journalType,
                         onJournalTypeChange = { viewModel.setJournalType(it) },
                         entryDate = viewModel.entryDate,
@@ -83,6 +92,13 @@ class JournalEntryActivity : ComponentActivity() {
                         // Tolak submit ulang selama layar menunggu ditutup,
                         // supaya ketukan ganda tidak membuat entri duplikat.
                         onSubmit = { if (!isClosing) viewModel.save() },
+                        notice =
+                            if (correctingId != null) {
+                                "Koreksi atas ${viewModel.correctingSourceNumber}. Baris di bawah membalik entri asli " +
+                                    "(debit dan kredit ditukar). Tambahkan baris pencatatan yang benar, lalu simpan."
+                            } else {
+                                null
+                            },
                     )
                     SnackbarMessageHost(
                         message = confirmationMessage ?: errorMessage,
