@@ -82,6 +82,7 @@ fun JournalEntryScreen(
     submitButtonText: String,
     onCancel: () -> Unit,
     onSubmit: () -> Unit,
+    notice: String? = null,
 ) {
     Scaffold(containerColor = AumoColors.Background) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
@@ -100,6 +101,10 @@ fun JournalEntryScreen(
             ) {
                 if (isLocked) {
                     item { LockedPeriodWarning() }
+                }
+
+                if (notice != null) {
+                    item { InfoNotice(notice) }
                 }
 
                 item {
@@ -158,6 +163,28 @@ fun JournalEntryScreen(
                 onSubmit = onSubmit,
             )
         }
+    }
+}
+
+// Catatan informasi netral (mis. petunjuk mode Correcting Entry).
+@Composable
+private fun InfoNotice(text: String) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .border(1.dp, AumoColors.Border, RoundedCornerShape(10.dp))
+                .background(AumoColors.Surface, RoundedCornerShape(10.dp))
+                .padding(AumoDimens.SpacingLarge, AumoDimens.SpacingSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TablerIcon(TablerIcons.Edit, tint = AumoColors.TextMuted, size = 16.dp)
+        Spacer(modifier = Modifier.width(AumoDimens.SpacingSmall))
+        Text(
+            text = text,
+            color = AumoColors.TextSecondary,
+            fontSize = MaterialTheme.typography.bodySmall.fontSize,
+        )
     }
 }
 
