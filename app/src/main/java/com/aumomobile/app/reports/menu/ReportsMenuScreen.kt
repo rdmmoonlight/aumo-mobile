@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Savings
@@ -167,4 +168,5 @@ object ReportMenuIcons {
     val CashFlow = Icons.Outlined.Payments
     val ClosingJournal = Icons.AutoMirrored.Outlined.ReceiptLong
     val ReversingJournal = Icons.AutoMirrored.Outlined.MenuBook
+    val CorrectingEntry = Icons.Outlined.EditNote
 }
