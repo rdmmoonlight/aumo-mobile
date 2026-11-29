@@ -42,6 +42,9 @@
             android:name=".journalentry.JournalEntryActivity"
             android:exported="false" />
         <activity
+            android:name=".correctingentry.CorrectingEntryPickerActivity"
+            android:exported="false" />
+        <activity
             android:name=".reports.journals.GeneralJournalReportActivity"
             android:exported="false" />
         <activity
