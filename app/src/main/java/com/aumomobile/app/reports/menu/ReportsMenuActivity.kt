@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.aumomobile.app.correctingentry.CorrectingEntryPickerActivity
 import com.aumomobile.app.reports.financials.cashflow.CashFlowActivity
 import com.aumomobile.app.reports.financials.closingjournal.ClosingJournalActivity
 import com.aumomobile.app.reports.financials.financialposition.FinancialPositionActivity
@@ -88,6 +89,15 @@ class ReportsMenuActivity : ComponentActivity() {
                         },
                         ReportMenuItem("Statement of Cash Flows", ReportMenuIcons.CashFlow) {
                             open(CashFlowActivity::class.java)
+                        },
+                    ),
+            ),
+            ReportMenuSection(
+                title = "Corrections",
+                items =
+                    listOf(
+                        ReportMenuItem("Correcting Entry", ReportMenuIcons.CorrectingEntry) {
+                            open(CorrectingEntryPickerActivity::class.java)
                         },
                     ),
             ),
