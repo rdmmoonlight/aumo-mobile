@@ -107,7 +107,7 @@ class JournalEntryActivity : ComponentActivity() {
                             },
                         journalTypeEditable = correctingId == null,
                         reason = if (correctingId != null) viewModel.correctionReason else null,
-                        onReasonChange = { viewModel.setCorrectionReason(it) },
+                        onReasonChange = { viewModel.updateCorrectionReason(it) },
                     )
                     SnackbarMessageHost(
                         message = confirmationMessage ?: errorMessage,

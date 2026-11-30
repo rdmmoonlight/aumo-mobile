@@ -77,7 +77,7 @@ class JournalEntryViewModel : ViewModel() {
         private set
     val isCorrecting: Boolean get() = correctingSourceId != null
 
-    fun setCorrectionReason(value: String) {
+    fun updateCorrectionReason(value: String) {
         correctionReason = value.take(MAX_REASON_LENGTH)
     }
 
