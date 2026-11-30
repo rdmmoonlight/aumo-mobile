@@ -50,7 +50,12 @@ class JournalEntryActivity : ComponentActivity() {
             // ketikan di baris lain me-recompose seluruh layar ini).
             LaunchedEffect(saveResult) {
                 if (saveResult != null) {
-                    confirmationMessage = if (correctingId != null) "Correcting entry saved" else "Entry saved"
+                    confirmationMessage =
+                        if (correctingId != null) {
+                            "Correcting entry ${saveResult.transactionNumber.orEmpty()} saved"
+                        } else {
+                            "Entry saved"
+                        }
                     delay(CLOSE_DELAY_MS)
                     finish()
                 }
@@ -94,11 +99,15 @@ class JournalEntryActivity : ComponentActivity() {
                         onSubmit = { if (!isClosing) viewModel.save() },
                         notice =
                             if (correctingId != null) {
-                                "Koreksi atas ${viewModel.correctingSourceNumber}. Baris di bawah membalik entri asli " +
-                                    "(debit dan kredit ditukar). Tambahkan baris pencatatan yang benar, lalu simpan."
+                                "Correcting entry baru (nomor CE) atas ${viewModel.correctingSourceNumber}. Entri asli tidak diubah. " +
+                                    "Baris di bawah membalik entri asli (debit dan kredit ditukar); sesuaikan atau tambahkan " +
+                                    "baris pencatatan yang benar, lalu simpan."
                             } else {
                                 null
                             },
+                        journalTypeEditable = correctingId == null,
+                        reason = if (correctingId != null) viewModel.correctionReason else null,
+                        onReasonChange = { viewModel.setCorrectionReason(it) },
                     )
                     SnackbarMessageHost(
                         message = confirmationMessage ?: errorMessage,
