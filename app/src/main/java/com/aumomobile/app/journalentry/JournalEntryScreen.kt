@@ -83,6 +83,9 @@ fun JournalEntryScreen(
     onCancel: () -> Unit,
     onSubmit: () -> Unit,
     notice: String? = null,
+    journalTypeEditable: Boolean = true,
+    reason: String? = null,
+    onReasonChange: (String) -> Unit = {},
 ) {
     Scaffold(containerColor = AumoColors.Background) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
@@ -115,6 +118,9 @@ fun JournalEntryScreen(
                         onEntryDateClick = onEntryDateClick,
                         transactionNumber = transactionNumber,
                         isEditable = isEditable,
+                        journalTypeEditable = journalTypeEditable,
+                        reason = reason,
+                        onReasonChange = onReasonChange,
                     )
                 }
 
@@ -224,7 +230,11 @@ private fun JournalDetailsCard(
     onEntryDateClick: () -> Unit,
     transactionNumber: String,
     isEditable: Boolean,
+    journalTypeEditable: Boolean,
+    reason: String?,
+    onReasonChange: (String) -> Unit,
 ) {
+    val typeEditable = isEditable && journalTypeEditable
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AumoColors.Surface),
@@ -237,15 +247,15 @@ private fun JournalDetailsCard(
             FieldLabel("Journal Type")
             var expanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
-                expanded = expanded && isEditable,
-                onExpandedChange = { if (isEditable) expanded = it },
+                expanded = expanded && typeEditable,
+                onExpandedChange = { if (typeEditable) expanded = it },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 OutlinedTextField(
                     value = journalType,
                     onValueChange = {},
                     readOnly = true,
-                    enabled = isEditable,
+                    enabled = typeEditable,
                     trailingIcon = { TablerIcon(TablerIcons.Selector, tint = AumoColors.TextSecondary, size = AumoDimens.IconSmall) },
                     colors = journalFieldColors(),
                     shape = RoundedCornerShape(8.dp),
@@ -255,7 +265,7 @@ private fun JournalDetailsCard(
                 // — API itu baru ada di Material3 1.3.0+, project ini masih di 1.2.1
                 // lewat compose-bom 2024.05.00).
                 DropdownMenu(
-                    expanded = expanded && isEditable,
+                    expanded = expanded && typeEditable,
                     onDismissRequest = { expanded = false },
                     modifier = Modifier.background(AumoColors.SurfaceElevated),
                 ) {
@@ -310,6 +320,20 @@ private fun JournalDetailsCard(
                 color = AumoColors.TextSecondary,
                 fontSize = MaterialTheme.typography.bodyMedium.fontSize,
             )
+
+            // --- Keterangan koreksi (hanya mode Correcting Entry) ---
+            if (reason != null) {
+                FieldLabel("Reason")
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = onReasonChange,
+                    enabled = isEditable,
+                    singleLine = true,
+                    colors = journalFieldColors(),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
