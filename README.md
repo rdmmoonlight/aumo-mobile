@@ -1,4 +1,4 @@
-# Aumo Finance — Mobile (Android, Kotlin native)
+# Aumo Mobile (Android, Kotlin native)
 
 Aplikasi Android native (bukan React Native/Flutter/MAUI) untuk Aumo Finance.
 Folder ini murni **konsumen REST API** — semua logika bisnis, skema database,
