@@ -36,6 +36,15 @@ data class UpdateJournalEntryRequest(
     val lines: List<JournalLine>,
 )
 
+// Correcting Entry: entri sumber ditunjuk lewat rute dan tidak diubah; body hanya
+// membawa entri koreksi BARU. Nomor transaksi (prefix CE) dan keterangan baris
+// ("Correcting {no}: {reason} - {keterangan}") disusun oleh backend.
+data class CreateCorrectingEntryRequest(
+    val entryDate: String,
+    val reason: String,
+    val lines: List<JournalLine>,
+)
+
 data class JournalEntryDetail(
     val id: Int,
     val transactionNumber: String,
@@ -70,6 +79,15 @@ class JournalApi(private val client: HttpClient = ApiClient.client) {
 
     suspend fun create(request: CreateJournalEntryRequest): HttpResponse =
         client.post("/api/v1/journal-entry/create") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+
+    suspend fun createCorrecting(
+        sourceId: Int,
+        request: CreateCorrectingEntryRequest,
+    ): HttpResponse =
+        client.post("/api/v1/journal-entry/$sourceId/correcting-entry") {
             contentType(ContentType.Application.Json)
             setBody(request)
         }
