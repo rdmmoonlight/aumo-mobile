@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         // total sejak Februari 2022, semua request ke sana gagal.
     }
 }
-rootProject.name = "AumoFinance"
+rootProject.name = "AumoMobile"
 include(":app")
