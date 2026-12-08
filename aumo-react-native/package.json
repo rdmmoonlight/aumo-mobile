@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "expo": "~52.0.0",
+    "expo-build-properties": "~0.13.2",
     "expo-status-bar": "~2.0.0",
     "react": "18.3.1",
     "react-native": "0.76.9"
@@ -17,5 +18,8 @@
     "@babel/core": "^7.25.0",
     "@types/react": "~18.3.12",
     "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=26 <27"
   }
 }
