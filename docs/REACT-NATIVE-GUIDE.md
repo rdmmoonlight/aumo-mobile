@@ -31,7 +31,7 @@ Seluruh kode React Native berada di `aumo-react-native/`. File Kotlin
 
 **3. Inisialisasi `package.json`.**
 Gunakan Expo SDK 52, React 18.3.1, dan React Native 0.76. Pasang
-dependensi dengan `npm install`.
+dependensi dengan `pnpm install`. Pakai pnpm 12
 
 **4. Atur `app.json` dan package ID.**
 Gunakan `com.aumo.reactnative`. Jangan memakai `com.bnrc.aumomobile`,
