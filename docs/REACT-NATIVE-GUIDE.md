@@ -23,7 +23,7 @@ Aumo Mobile. Folder kerja: `aumo-react-native/` (terpisah dari kode Kotlin).
 ## Fase A — Persiapan Proyek (Langkah 1–5)
 
 **1. Siapkan prasyarat.**
-Node 26, JDK 17, dan Git. Android Studio tidak wajib karena build dijalankan
+Node 26, JDK 25, dan Git. Android Studio tidak wajib karena build dijalankan
 GitHub Actions. Samakan versi Node di mesin lokal dan di workflow.
 
 **2. Buat folder terpisah.**
