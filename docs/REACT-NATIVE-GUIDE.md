@@ -1,0 +1,238 @@
+# Panduan Membuat Aumo React Native — 25 Langkah
+
+Dokumen ini adalah urutan kerja untuk membangun versi React Native dari
+Aumo Mobile. Folder kerja: `aumo-react-native/` (terpisah dari kode Kotlin).
+
+## Rujukan
+
+| Rujukan | Isi yang dipakai |
+|---|---|
+| Proyek Kotlin (`app/`) | Struktur modul, tema, jaringan, sesi, alur layar |
+| [`TYPOGRAPHY-SCALE.md`](TYPOGRAPHY-SCALE.md) | Ukuran font 11–32 |
+| [`SPACING-SCALE.md`](SPACING-SCALE.md) | Padding, spacing, tinggi komponen, ikon |
+
+## Aturan Dasar
+
+- Aplikasi hanya **konsumen REST API**. Tidak ada endpoint atau skema baru di repo ini.
+- Hanya Android. Tidak ada target iOS.
+- Tema tunggal: dark, matte. Tidak mengikuti tema sistem.
+- Setiap nilai ukuran dan warna diambil dari token, bukan angka bebas.
+
+---
+
+## Fase A — Persiapan Proyek (Langkah 1–5)
+
+**1. Siapkan prasyarat.**
+Node 26, JDK 17, dan Git. Android Studio tidak wajib karena build dijalankan
+GitHub Actions. Samakan versi Node di mesin lokal dan di workflow.
+
+**2. Buat folder terpisah.**
+Seluruh kode React Native berada di `aumo-react-native/`. File Kotlin
+(`app/`, `gradle/`) tidak disentuh.
+
+**3. Inisialisasi `package.json`.**
+Gunakan Expo SDK 52, React 18.3.1, dan React Native 0.76. Pasang
+dependensi dengan `npm install`.
+
+**4. Atur `app.json` dan package ID.**
+Gunakan `com.aumo.reactnative`. Jangan memakai `com.bnrc.aumomobile`,
+karena ID itu milik app Kotlin dan akan bentrok saat dipasang berdampingan.
+
+**5. Buat entry point.**
+`index.js` memanggil `registerRootComponent(App)`. `App.tsx` menjadi akar
+yang membungkus tema, navigasi, dan host snackbar.
+
+## Fase B — Fondasi Desain (Langkah 6–12)
+
+**6. Susun struktur `src/` meniru paket Kotlin.**
+
+```
+src/
+  auth/  periods/  journal/  correctingentry/  reports/
+  settings/  splash/  home/  dashboard/  crashlog/  update/
+  network/  data/
+  ui/components/  ui/icons/  ui/theme/
+```
+
+Satu folder fitur berisi `Screen.tsx`, `useXxx.ts` (pengganti ViewModel),
+dan `api.ts`.
+
+**7. Salin palet warna (`ui/theme/colors.ts`).**
+Nilai sama persis dengan `AumoColors` di `Theme.kt`.
+
+```ts
+export const AumoColors = {
+  primary: '#523363',
+  background: '#0A0A0A',
+  surface: '#141014',
+  surfaceElevated: '#1E121F',
+  good: '#4FA36A',
+  bad: '#D7192F',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#D8D8D8',
+  textMuted: '#9C8FA6',
+  border: '#4A2E59',
+} as const;
+```
+
+**8. Terapkan skala tipografi (`ui/theme/typography.ts`).**
+Mengikuti `TYPOGRAPHY-SCALE.md`. Gaya yang tidak disebut di dokumen itu
+memakai ukuran bawaan Material 3.
+
+| Peran | Gaya | Ukuran |
+|---|---|---|
+| Display | `displayLarge` | 32 |
+| H1 | `headlineLarge` | 28 |
+| H2 | `headlineMedium` | 24 |
+| H3 | `headlineSmall` | 20 |
+| H4 | `titleLarge` | 18 |
+| Body utama | `titleMedium` | 16 |
+| UI / navigasi | `bodyLarge` | 16 |
+| Secondary | `bodyMedium` | 14 |
+| Caption | `bodySmall` | 13 |
+| Label kecil | `labelMedium` | 12 |
+| Label terkecil | `labelSmall` | 11 |
+
+**9. Terapkan skala density (`ui/theme/dimens.ts`).**
+Mengikuti `SPACING-SCALE.md`. Rentang dipecah menjadi dua konstanta.
+
+```ts
+export const AumoDimens = {
+  screenPadding: 16,
+  cardPadding: 16,
+  spacingSmall: 8,
+  spacingLarge: 16,
+  buttonHeight: 48,
+  inputHeightMin: 48,
+  inputHeightMax: 56,
+  iconStandard: 24,
+  iconSmall: 20,
+  topAppBarHeight: 56,
+  bottomNavHeightMin: 64,
+  bottomNavHeightMax: 80,
+} as const;
+```
+
+Aturan pembulatan spacing: **di bawah 12 menjadi 8, mulai 12 menjadi 16**.
+
+**10. Pasang font Aptos.**
+Salin `aptos_regular.ttf` dan `aptos_bold.ttf` dari `app/src/main/res/font/`
+ke `aumo-react-native/assets/fonts/`. Muat dengan `expo-font`. Daftarkan
+dua nama keluarga: `Aptos` dan `Aptos-Bold`, karena React Native tidak
+memetakan `fontWeight` ke berkas font kustom.
+
+**11. Pasang ikon Tabler.**
+Salin `tabler_icons.ttf`, muat dengan `expo-font`, lalu pindahkan peta
+glyph dari `TablerIcons.kt` ke `ui/icons/TablerIcons.ts`. Buat komponen
+`<TablerIcon name size />` dengan ukuran bawaan `iconStandard` (24).
+
+**12. Bangun `ThemeProvider`.**
+Satu tema dark. Sediakan hook `useTheme()` yang mengembalikan warna,
+tipografi, dan dimens. Sesuaikan `backgroundColor` window di `app.json`
+dengan `AumoColors.background` agar tidak ada kedip putih saat start.
+
+## Fase C — Komponen Bersama (Langkah 13)
+
+**13. Buat komponen di `ui/components/`.**
+Padanan komponen Kotlin:
+
+| Kotlin | React Native |
+|---|---|
+| `SnackbarMessageHost` | `SnackbarHost` + `useSnackbar()` |
+| `ConfirmDialog` | `ConfirmDialog` (berbasis `Modal`) |
+| `AumoDatePickerDialog` | `DatePickerDialog` |
+
+Tombol utama memakai tinggi minimum 48. Tombol di dalam dialog
+dikecualikan dari aturan 48, sesuai keputusan di `SPACING-SCALE.md`.
+
+## Fase D — Jaringan dan Sesi (Langkah 14–17)
+
+**14. Buat `network/apiClient.ts`.**
+Base URL `https://aumonext-api.onrender.com`. Setiap request menyertakan
+header `Authorization: Bearer <token>`. Gunakan `fetch` bawaan dan
+bungkus dengan penanganan galat seragam (padanan `SafeBody.kt`).
+
+**15. Simpan sesi terenkripsi (`network/sessionStore.ts`).**
+Gunakan `expo-secure-store` sebagai pengganti `EncryptedSharedPreferences`.
+`sessionManager.ts` menyimpan sesi in-memory, `sessionStore.ts` menyimpan
+token untuk fitur "ingat saya".
+
+**16. Tambahkan login biometrik.**
+Gunakan `expo-local-authentication` sebagai pengganti `BiometricPrompt`.
+Biometrik hanya membuka token yang sudah tersimpan.
+
+**17. Tangani sesi kedaluwarsa.**
+Respons 401 memicu `sessionExpiredHandler`: hapus sesi, arahkan ke Login.
+Terapkan *single flight* (padanan `SingleFlight.kt`) agar request paralel
+tidak memicu logout berulang. Tambahkan heartbeat koneksi
+(`data/dbConnectionManager.ts`) karena server Render free-tier bisa tidur.
+Heartbeat hidup seumur proses aplikasi, bukan satu layar.
+
+## Fase E — Navigasi dan Layar (Langkah 18–23)
+
+**18. Pasang navigasi.**
+Gunakan `@react-navigation/native` dengan native stack. Tiap Activity
+Kotlin menjadi satu route. Tidak memakai tab bawah selama aplikasi
+Kotlin belum memakainya.
+
+**19. Buat layar Splash.**
+Titik pemulihan sesi tersimpan: sesi ada lalu ke Home, sesi tidak ada
+lalu ke Login.
+
+**20. Buat layar Login.**
+Form email dan kata sandi, opsi "ingat saya", tombol biometrik. Tombol
+Login bertinggi 48. Padding layar 16.
+
+**21. Buat layar Home dan Dashboard.**
+Menu utama menuju Jurnal, Periode, Chart of Accounts, Laporan, dan
+Pengaturan.
+
+**22. Buat modul Laporan.**
+Kerjakan per jenis, mulai dari yang paling sederhana:
+
+1. Jurnal Umum dan Jurnal Penyesuaian (satu layar bersama, bukan dua salinan)
+2. Buku Besar (permanent dan temporary)
+3. Neraca Saldo (unadjusted, adjusted, post-closing)
+4. Kertas Kerja
+5. Laporan keuangan: Posisi Keuangan, Laba Rugi, Perubahan Modal, Arus Kas, Jurnal Penutup
+
+**23. Buat Journal Entry dan Correcting Entry.**
+Entri asli tidak boleh diubah. Koreksi memanggil
+`POST /journal-entry/{id}/correcting-entry`. Nomor transaksi baru
+berawalan `CE` dengan catatan "To correct entry of {tanggal entri asli}".
+
+## Fase F — Pendukung dan Rilis (Langkah 24–25)
+
+**24. Tambahkan crash log dan pembaruan otomatis.**
+Crash log: tangkap galat global dengan `ErrorUtils.setGlobalHandler`,
+simpan ke penyimpanan lokal, tampilkan di layar Crash Log.
+Pembaruan: padanan `AppUpdateService`, cek GitHub Releases lalu tawarkan
+unduh APK baru.
+
+**25. Bangun APK lewat GitHub Actions.**
+Workflow: `.github/workflows/react-native-apk.yml`.
+
+| Tahap | Perintah |
+|---|---|
+| Setup | Node 26, JDK 17, Gradle |
+| Dependensi | `npm install` |
+| Proyek native | `npx expo prebuild --platform android --no-install` |
+| Build | `./gradlew assembleRelease --no-daemon` |
+| Hasil | artifact `aumo-react-native-apk` |
+
+Pemicu: manual (`workflow_dispatch`) dan push ke `aumo-react-native/**`.
+Untuk rilis resmi, tambahkan tahap tanda tangan dengan keystore dari
+secret repo, seperti pada `android-build.yml`.
+
+---
+
+## Daftar Periksa Akhir
+
+| Item | Status |
+|---|---|
+| Warna sama dengan `AumoColors` | ☐ |
+| Ukuran font sesuai `TYPOGRAPHY-SCALE.md` | ☐ |
+| Padding, spacing, tinggi tombol sesuai `SPACING-SCALE.md` | ☐ |
+| Tidak ada endpoint atau skema baru | ☐ |
+| Package ID berbeda dari app Kotlin | ☐ |
+| APK berhasil dibangun di Actions | ☑ (halaman landing) |
