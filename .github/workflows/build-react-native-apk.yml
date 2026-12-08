@@ -2,11 +2,6 @@ name: React Native APK Build
 
 on:
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths:
-      - 'aumo-react-native/**'
-      - '.github/workflows/react-native-apk.yml'
 
 concurrency:
   group: react-native-apk-${{ github.ref }}
