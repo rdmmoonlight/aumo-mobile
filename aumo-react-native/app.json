@@ -4,7 +4,7 @@
     "slug": "aumo-react-native",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "android": {
       "package": "com.aumo.reactnative"
     },
