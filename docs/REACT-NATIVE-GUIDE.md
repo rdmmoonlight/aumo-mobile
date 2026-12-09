@@ -23,7 +23,7 @@ Aumo Mobile. Folder kerja: `aumo-react-native/` (terpisah dari kode Kotlin).
 ## Fase A — Persiapan Proyek (Langkah 1–5)
 
 **1. Siapkan prasyarat.**
-Node 26, JDK 25, dan Git. minSdk 28 / Android 9 — dikunci. compileSdk/targetSdk 34 Android Studio tidak wajib karena build dijalankan GitHub Actions. Samakan versi Node di mesin lokal dan di workflow. Lihat workflow kotlin untuk pemversian, dengan tambahan prefic .RN dibelakang sendiri.
+Node 26, JDK 17, dan Git. minSdk 28 / Android 9 — dikunci. compileSdk/targetSdk 34 Android Studio tidak wajib karena build dijalankan GitHub Actions. Samakan versi Node di mesin lokal dan di workflow. Lihat workflow kotlin untuk pemversian, dengan tambahan prefic .RN dibelakang sendiri.
 
 **2. Buat folder terpisah.**
 Seluruh kode React Native berada di `aumo-react-native/`. File Kotlin
@@ -214,7 +214,7 @@ Workflow: `.github/workflows/react-native-apk.yml`.
 | Tahap | Perintah |
 |---|---|
 | Setup | Node 26, JDK 17, Gradle |
-| Dependensi | `npm install` |
+| Dependensi | `pnpm install` |
 | Proyek native | `npx expo prebuild --platform android --no-install` |
 | Build | `./gradlew assembleRelease --no-daemon` |
 | Hasil | artifact `aumo-react-native-apk` |
