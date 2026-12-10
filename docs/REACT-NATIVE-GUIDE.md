@@ -1,4 +1,4 @@
-# Panduan Membuat Aumo React Native — 25 Langkah
+# Panduan Membuat Aumo React Native — 25 Langkah dan Finishing
 
 Dokumen ini adalah urutan kerja untuk membangun versi React Native dari
 Aumo Mobile. Folder kerja: `aumo-react-native/` (terpisah dari kode Kotlin).
@@ -223,6 +223,28 @@ Pemicu: manual (`workflow_dispatch`) dan push ke `aumo-react-native/**`.
 Untuk rilis resmi, tambahkan tahap tanda tangan dengan keystore dari
 secret repo, seperti pada `android-build.yml`.
 
+## Fase G — Finishing (Langkah 26 dan seterusnya)
+
+Dikerjakan setelah langkah 1–25 selesai. Bagian ini menampung temuan yang
+muncul selama pengerjaan dan tidak dikerjakan di tempatnya. Tambahkan
+temuan baru di bagian bawah dengan nomor berlanjut. Ubah status menjadi
+`☑` setelah selesai dan diverifikasi.
+
+Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
+
+| No | Temuan (asal) | Tindakan | Status |
+|---|---|---|---|
+| 26 | Base URL beda: panduan `aumonext-api.onrender.com`, `ApiClient.kt` memakai `aumo.onrender.com` (14) | Pastikan URL yang aktif, lalu ubah konstanta `BASE_URL` di `network/apiClient.ts` bila perlu | ☐ |
+| 27 | Dialog tanggal memakai komponen bawaan Android yang mengikuti tema sistem; hanya tombol OK/Cancel yang diwarnai (13) | Uji di perangkat saat tema sistem terang dan gelap. Bila tampil terang, paksa tema gelap pada aplikasi | ☐ |
+| 28 | Warna Snackbar memakai `surfaceElevated` dan `border`, sedangkan Kotlin memakai warna bawaan Material 3 (13) | Bandingkan secara visual dengan app Kotlin, lalu tetapkan satu keputusan dan catat di `SPACING-SCALE.md` | ☐ |
+| 29 | `displayLarge` berukuran 32 tetapi `lineHeight` 64, warisan bawaan Material 3 (8) | Rapatkan ke 40 bila terlihat longgar, dan samakan dengan keputusan di app Kotlin | ☐ |
+| 30 | `tabler_icons.ttf` berukuran sekitar 2,8 MB, padahal hanya 18 glyph dipakai (11) | Buat subset font berisi glyph yang dipakai, lalu bandingkan ukuran APK | ☐ |
+| 31 | Komponen tombol utama belum ada; aturan tinggi minimum 48 hanya berupa token `buttonHeight` (13) | Audit semua tombol di layar. Bila berulang, buat komponen `Button` bersama | ☐ |
+| 32 | Pencatatan HTTP (method, path, status untuk 4xx/5xx) belum ada di `apiClient` (14) | Tambahkan setelah modul crash log selesai (langkah 24), tanpa query, body, atau token | ☐ |
+| 33 | Font Aptos dan ikon Tabler belum diuji di perangkat; bila font gagal dimuat, aplikasi memakai font sistem (10, 11, 12) | Uji di perangkat: font tampil, ikon tampil, tidak ada kedip putih saat start | ☐ |
+| 34 | Biometrik hanya menjadi gerbang ke sesi tersimpan, belum mengikat token secara kriptografis (15, 16) | Catat sebagai utang teknis yang sama dengan app Kotlin. Evaluasi setelah rilis pertama | ☐ |
+| 35 | Semua kode sejauh ini hanya lolos `tsc --noEmit`; belum ada build atau uji di perangkat | Jalankan seluruh alur di perangkat nyata: login, sesi 401, snackbar, dialog, rotasi, tombol kembali | ☐ |
+
 ---
 
 ## Daftar Periksa Akhir
@@ -235,3 +257,4 @@ secret repo, seperti pada `android-build.yml`.
 | Tidak ada endpoint atau skema baru | ☐ |
 | Package ID berbeda dari app Kotlin | ☐ |
 | APK berhasil dibangun di Actions | ☑ (halaman landing) |
+| Seluruh butir Fase G berstatus ☑ | ☐ |
