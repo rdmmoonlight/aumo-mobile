@@ -6,7 +6,8 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
-      "package": "com.aumo.reactnative"
+      "package": "com.aumo.reactnative",
+      "backgroundColor": "#0A0A0A"
     },
     "plugins": [
       [
@@ -19,6 +20,7 @@
           }
         }
       ]
-    ]
+    ],
+    "backgroundColor": "#0A0A0A"
   }
 }
