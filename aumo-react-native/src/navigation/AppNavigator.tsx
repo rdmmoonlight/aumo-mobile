@@ -1,38 +1,53 @@
-import React from 'react';
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AumoColors } from '../ui/theme/colors';
+import { sessionExpiredHandler } from '../network/sessionExpiredHandler';
+import { PlaceholderScreen } from '../ui/components/PlaceholderScreen';
+import { SplashScreen } from '../splash/SplashScreen';
+import { navigationRef } from './navigationRef';
+import type { RootStackParamList } from './routes';
 
-// Penampung navigasi. Layar dan rute diisi pada Fase E.
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// Satu tema dark; warna latar disamakan dengan AumoColors agar tidak ada kedip putih.
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: AumoColors.primary,
+    background: AumoColors.background,
+    card: AumoColors.surface,
+    text: AumoColors.textPrimary,
+    border: AumoColors.border,
+  },
+};
+
+const LoginPlaceholder = () => <PlaceholderScreen title="Login" />;
+const HomePlaceholder = () => <PlaceholderScreen title="Home" />;
+
 export function AppNavigator() {
+  // Sesi kedaluwarsa (401): hapus seluruh riwayat layar dan buka Login, padanan
+  // FLAG_ACTIVITY_CLEAR_TASK pada SessionExpiredHandler.kt.
+  useEffect(() => {
+    sessionExpiredHandler.setListener(() => {
+      if (!navigationRef.isReady()) return;
+      navigationRef.resetRoot({ index: 0, routes: [{ name: 'Login', params: { sessionExpired: true } }] });
+    });
+    return () => sessionExpiredHandler.setListener(null);
+  }, []);
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.center}>
-        <View style={styles.badge}>
-          <View style={styles.dot} />
-          <Text style={styles.badgeText}>ONLINE</Text>
-        </View>
-        <Text style={styles.title}>Aumo React Native</Text>
-        <Text style={styles.subtitle}>Is Online</Text>
-      </View>
-      <Text style={styles.footer}>Aumo Mobile · React Native</Text>
-    </SafeAreaView>
+    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+      <Stack.Navigator
+        initialRouteName="Splash"
+        // Setiap layar menggambar top bar sendiri (seperti Activity Compose di Kotlin).
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: AumoColors.background } }}
+      >
+        <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'none' }} />
+        <Stack.Screen name="Login" component={LoginPlaceholder} />
+        <Stack.Screen name="Home" component={HomePlaceholder} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#064E3B',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 999,
-    marginBottom: 24,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#34D399', marginRight: 8 },
-  badgeText: { color: '#6EE7B7', fontSize: 12, fontWeight: '700', letterSpacing: 1.5 },
-  title: { color: '#F8FAFC', fontSize: 34, fontWeight: '800', textAlign: 'center' },
-  subtitle: { color: '#34D399', fontSize: 34, fontWeight: '800', textAlign: 'center', marginTop: 4 },
-  footer: { color: '#64748B', fontSize: 12, textAlign: 'center', paddingBottom: 20 },
-});
