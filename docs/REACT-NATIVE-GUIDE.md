@@ -147,7 +147,7 @@ dikecualikan dari aturan 48, sesuai keputusan di `SPACING-SCALE.md`.
 ## Fase D — Jaringan dan Sesi (Langkah 14–17)
 
 **14. Buat `network/apiClient.ts`.**
-Base URL `https://aumonext-api.onrender.com`. Setiap request menyertakan
+Base URL `https://aumo.onrender.com`. Setiap request menyertakan
 header `Authorization: Bearer <token>`. Gunakan `fetch` bawaan dan
 bungkus dengan penanganan galat seragam (padanan `SafeBody.kt`).
 
