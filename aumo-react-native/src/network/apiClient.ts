@@ -1,4 +1,5 @@
 import { sessionManager } from './sessionManager';
+import { SessionExpiredError, sessionExpiredHandler } from './sessionExpiredHandler';
 
 // HANYA scheme+host, TANPA path. Seluruh endpoint berada di bawah prefix "/api/v1",
 // jadi path di setiap modul API ditulis absolut mulai dari "/"
@@ -40,7 +41,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   return `${BASE_URL}${path}${pairs.length > 0 ? `?${pairs.join('&')}` : ''}`;
 }
 
-async function request(method: Method, path: string, options: RequestOptions = {}): Promise<Response> {
+async function send(method: Method, path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -68,6 +69,17 @@ async function request(method: Method, path: string, options: RequestOptions = {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Respons 401 di endpoint selain login berarti token tidak berlaku lagi: sesi dibersihkan,
+// pengguna diarahkan ke Login, dan pemanggil dihentikan dengan SessionExpiredError.
+async function request(method: Method, path: string, options: RequestOptions = {}): Promise<Response> {
+  const response = await send(method, path, options);
+  if (sessionExpiredHandler.isSessionExpiry(response.status, path)) {
+    sessionExpiredHandler.handle();
+    throw new SessionExpiredError();
+  }
+  return response;
 }
 
 export const apiClient = {
