@@ -244,6 +244,14 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 33 | Font Aptos dan ikon Tabler belum diuji di perangkat; bila font gagal dimuat, aplikasi memakai font sistem (10, 11, 12) | Uji di perangkat: font tampil, ikon tampil, tidak ada kedip putih saat start | ☐ |
 | 34 | Biometrik hanya menjadi gerbang ke sesi tersimpan, belum mengikat token secara kriptografis (15, 16) | Catat sebagai utang teknis yang sama dengan app Kotlin. Evaluasi setelah rilis pertama | ☐ |
 | 35 | Semua kode sejauh ini hanya lolos `tsc --noEmit`; belum ada build atau uji di perangkat | Jalankan seluruh alur di perangkat nyata: login, sesi 401, snackbar, dialog, rotasi, tombol kembali | ☐ |
+| 36 | `expo-local-authentication` tidak punya subtitle prompt; Kotlin memakai subtitle "Gunakan sidik jari atau wajah Anda" (16) | Terima judul saja, atau bila perlu buat prompt kustom. Uji tombol "Gunakan Password" di perangkat | ☐ |
+| 37 | Timer JavaScript berhenti saat app di latar belakang, sehingga heartbeat tidak berjalan di sana (17) | Uji di perangkat. Bila server sempat tidur, ping ulang saat `AppState` kembali `active` | ☐ |
+| 38 | `dbConnectionManager` belum dipanggil; `markConnected` dan `setDisconnected` belum terhubung ke `apiClient`, dan fungsi ping (`GET /api/v1/health`) belum ada (17) | Pasang `ensureConnected` dan `startHeartbeat` di Home (langkah 21), dengan ping yang memeriksa status 2xx | ☐ |
+| 39 | Route `Login` dan `Home` masih `PlaceholderScreen`; route lain belum terdaftar di `AppNavigator` (18) | Daftarkan tiap route saat layarnya dibuat (langkah 20 dst.), lalu hapus `PlaceholderScreen` | ☐ |
+| 40 | Parameter `sessionExpired` pada route `Login` belum ditampilkan; pesan sesi berakhir belum muncul (17, 18) | Tampilkan `SESSION_EXPIRED_MESSAGE` lewat snackbar di layar Login (langkah 20) | ☐ |
+| 41 | Splash belum memanggil pengecekan pembaruan, sedangkan `SplashActivity.kt` memanggil `AppUpdateService` (19) | Tambahkan pemanggilan senyap di `useSplash.ts` setelah modul `update/` selesai (langkah 24) | ☐ |
+| 42 | Latar window gelap, Splash putih: kemungkinan ada kedip gelap ke putih saat start (12, 19) | Uji di perangkat. Bila terlihat, atur splash native Expo berlatar putih | ☐ |
+| 43 | Versi `@react-navigation` 7, `react-native-screens` 4.4.0, dan `react-native-safe-area-context` 4.12.0 belum dicek terhadap Expo SDK 52 (18) | Jalankan `npx expo install --check` dan samakan versinya | ☐ |
 
 ---
 
