@@ -3,7 +3,7 @@ import { sessionManager } from './sessionManager';
 // HANYA scheme+host, TANPA path. Seluruh endpoint berada di bawah prefix "/api/v1",
 // jadi path di setiap modul API ditulis absolut mulai dari "/"
 // (mis. "/api/v1/auth/login", "/api/v1/periods").
-export const BASE_URL = 'https://aumonext-api.onrender.com';
+export const BASE_URL = 'https://aumo.onrender.com';
 
 // Render free-tier bisa cold start 30-60 detik. Timeout bawaan terlalu pendek,
 // request keburu dianggap gagal padahal server masih booting.
