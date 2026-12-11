@@ -3,6 +3,8 @@ import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/na
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AumoColors } from '../ui/theme/colors';
 import { sessionExpiredHandler } from '../network/sessionExpiredHandler';
+import { DashboardScreen } from '../dashboard/DashboardScreen';
+import { HomeScreen } from '../home/HomeScreen';
 import { PlaceholderScreen } from '../ui/components/PlaceholderScreen';
 import { LoginScreen } from '../auth/LoginScreen';
 import { SplashScreen } from '../splash/SplashScreen';
@@ -24,7 +26,21 @@ const navigationTheme: Theme = {
   },
 };
 
-const HomePlaceholder = () => <PlaceholderScreen title="Home" />;
+
+// Tujuan menu Home yang layarnya dikerjakan pada langkah berikutnya. Setiap entri dihapus
+// saat layar aslinya terdaftar.
+const pending = (name: keyof RootStackParamList, title: string) => ({
+  name,
+  component: () => <PlaceholderScreen title={title} />,
+});
+const PENDING_SCREENS = [
+  pending('JournalEntry', 'Journal Entry'),
+  pending('GeneralJournalReport', 'General Journal'),
+  pending('Periods', 'Periode'),
+  pending('Coa', 'Chart of Accounts'),
+  pending('ReportsMenu', 'Reports'),
+  pending('Settings', 'Pengaturan'),
+];
 
 export function AppNavigator() {
   // Sesi kedaluwarsa (401): hapus seluruh riwayat layar dan buka Login, padanan
@@ -46,7 +62,11 @@ export function AppNavigator() {
       >
         <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'none' }} />
         <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Home" component={HomePlaceholder} />
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        {PENDING_SCREENS.map(({ name, component }) => (
+          <Stack.Screen key={name} name={name} component={component} />
+        ))}
       </Stack.Navigator>
     </NavigationContainer>
   );

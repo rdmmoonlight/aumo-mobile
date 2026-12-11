@@ -246,8 +246,8 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 35 | Semua kode sejauh ini hanya lolos `tsc --noEmit`; belum ada build atau uji di perangkat | Jalankan seluruh alur di perangkat nyata: login, sesi 401, snackbar, dialog, rotasi, tombol kembali | ☐ |
 | 36 | `expo-local-authentication` tidak punya subtitle prompt; Kotlin memakai subtitle "Gunakan sidik jari atau wajah Anda" (16) | Terima judul saja, atau bila perlu buat prompt kustom. Uji tombol "Gunakan Password" di perangkat | ☐ |
 | 37 | Timer JavaScript berhenti saat app di latar belakang, sehingga heartbeat tidak berjalan di sana (17) | Uji di perangkat. Bila server sempat tidur, ping ulang saat `AppState` kembali `active` | ☐ |
-| 38 | `dbConnectionManager` belum dipanggil; `markConnected` dan `setDisconnected` belum terhubung ke `apiClient`, dan fungsi ping (`GET /api/v1/health`) belum ada (17) | Pasang `ensureConnected` dan `startHeartbeat` di Home (langkah 21), dengan ping yang memeriksa status 2xx | ☐ |
-| 39 | Route `Login` dan `Home` masih `PlaceholderScreen`; route lain belum terdaftar di `AppNavigator` (18) | Daftarkan tiap route saat layarnya dibuat (langkah 20 dst.), lalu hapus `PlaceholderScreen` | ☐ |
+| 38 | `markConnected` dan `setDisconnected` belum terhubung ke `apiClient`; pengguna hanya melihat status dari ping saat Home dibuka dan heartbeat (17, 21) | Panggil `markConnected` saat request sukses dan `setDisconnected` saat `ApiError` jaringan, bila Kotlin juga melakukannya | ☐ |
+| 39 | Enam tujuan menu Home (Journal Entry, General Journal, Periode, Chart of Accounts, Reports, Pengaturan) masih `PlaceholderScreen`; route lain belum terdaftar di `AppNavigator` (18, 21) | Ganti tiap entri `PENDING_SCREENS` saat layarnya dibuat, lalu hapus `PlaceholderScreen` | ☐ |
 | 40 | Parameter `sessionExpired` pada route `Login` belum ditampilkan; pesan sesi berakhir belum muncul (17, 18) | Tampilkan `SESSION_EXPIRED_MESSAGE` lewat snackbar di layar Login (langkah 20) | ☑ |
 | 41 | Splash belum memanggil pengecekan pembaruan, sedangkan `SplashActivity.kt` memanggil `AppUpdateService` (19) | Tambahkan pemanggilan senyap di `useSplash.ts` setelah modul `update/` selesai (langkah 24) | ☐ |
 | 42 | Latar window gelap, Splash putih: kemungkinan ada kedip gelap ke putih saat start (12, 19) | Uji di perangkat. Bila terlihat, atur splash native Expo berlatar putih | ☐ |
@@ -255,6 +255,10 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 44 | Galat login belum dicatat ke `AppLogger`, sedangkan `LoginViewModel.kt` mencatatnya; modul `crashlog/` belum ada (20) | Tambahkan pencatatan di `useLogin.ts` setelah `AppLogger` selesai (langkah 24) | ☐ |
 | 45 | Judul prompt biometrik di Kotlin tidak seragam: Splash "AumoFinance", Login "Aumo Finance"; versi RN mengikuti keduanya apa adanya (19, 20) | Samakan keduanya di Kotlin dan RN bila diinginkan | ☐ |
 | 46 | Layar Login belum diuji di perangkat: keyboard menutup tombol, tanda centang buatan sendiri, alur biometrik dan pembatalan (20) | Uji di perangkat; bila keyboard menutup form, tambahkan `KeyboardAvoidingView` | ☐ |
+| 47 | `expo-linear-gradient` ditambahkan untuk kartu Dashboard dan Reports di Home; modul native baru (21) | Pastikan CI membangun APK dengan modul ini, dan jalankan `npx expo install --check` | ☐ |
+| 48 | Dashboard menampilkan "Belum ada periode dipilih" juga saat request gagal, sama seperti Kotlin, sehingga galat jaringan tidak terbedakan dari periode kosong (21) | Pisahkan keadaan galat (pesan dan tombol coba lagi) dari keadaan tanpa periode | ☐ |
+| 49 | Home memakai `Aptos-Bold` untuk semua bobot tebal (Kotlin: SemiBold, ExtraBold, Black); font hanya punya Regular dan Bold (10, 21) | Terima, atau tambahkan berkas font bobot lain | ☐ |
+| 50 | Home dan Dashboard belum diuji di perangkat: tata letak flex di layar kecil, gradasi kartu, kedip titik status, keyboard tidak relevan (21) | Uji di perangkat kecil dan besar; samakan dengan tampilan Kotlin | ☐ |
 
 ---
 

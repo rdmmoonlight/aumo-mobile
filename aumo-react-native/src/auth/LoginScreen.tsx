@@ -6,6 +6,7 @@ import type { RootStackParamList } from '../navigation/routes';
 import { SESSION_EXPIRED_MESSAGE } from '../network/sessionExpiredHandler';
 import { sessionStore } from '../network/sessionStore';
 import { TablerIcon } from '../ui/components/TablerIcon';
+import { AumoFontFamily } from '../ui/theme/fonts';
 import { useTheme } from '../ui/theme/ThemeProvider';
 import { authenticateBiometric } from './biometric';
 import { LoginCheckbox } from './LoginCheckbox';
@@ -87,7 +88,7 @@ export function LoginScreen({ navigation, route }: Props) {
       }}
     >
       <Image source={require('../../assets/images/app_logo.png')} style={{ width: 88, height: 88 }} accessible={false} />
-      <Text style={[typography.headlineSmall, { color: colors.textPrimary, fontWeight: 'bold', marginTop: dimens.spacingLarge }]}>
+      <Text style={[typography.headlineSmall, { color: colors.textPrimary, fontFamily: AumoFontFamily.bold, marginTop: dimens.spacingLarge }]}>
         Aumo Finance
       </Text>
       <Text style={[typography.bodySmall, { color: colors.textMuted, marginTop: dimens.spacingSmall }]}>
