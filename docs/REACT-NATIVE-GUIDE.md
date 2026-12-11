@@ -248,10 +248,13 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 37 | Timer JavaScript berhenti saat app di latar belakang, sehingga heartbeat tidak berjalan di sana (17) | Uji di perangkat. Bila server sempat tidur, ping ulang saat `AppState` kembali `active` | ☐ |
 | 38 | `dbConnectionManager` belum dipanggil; `markConnected` dan `setDisconnected` belum terhubung ke `apiClient`, dan fungsi ping (`GET /api/v1/health`) belum ada (17) | Pasang `ensureConnected` dan `startHeartbeat` di Home (langkah 21), dengan ping yang memeriksa status 2xx | ☐ |
 | 39 | Route `Login` dan `Home` masih `PlaceholderScreen`; route lain belum terdaftar di `AppNavigator` (18) | Daftarkan tiap route saat layarnya dibuat (langkah 20 dst.), lalu hapus `PlaceholderScreen` | ☐ |
-| 40 | Parameter `sessionExpired` pada route `Login` belum ditampilkan; pesan sesi berakhir belum muncul (17, 18) | Tampilkan `SESSION_EXPIRED_MESSAGE` lewat snackbar di layar Login (langkah 20) | ☐ |
+| 40 | Parameter `sessionExpired` pada route `Login` belum ditampilkan; pesan sesi berakhir belum muncul (17, 18) | Tampilkan `SESSION_EXPIRED_MESSAGE` lewat snackbar di layar Login (langkah 20) | ☑ |
 | 41 | Splash belum memanggil pengecekan pembaruan, sedangkan `SplashActivity.kt` memanggil `AppUpdateService` (19) | Tambahkan pemanggilan senyap di `useSplash.ts` setelah modul `update/` selesai (langkah 24) | ☐ |
 | 42 | Latar window gelap, Splash putih: kemungkinan ada kedip gelap ke putih saat start (12, 19) | Uji di perangkat. Bila terlihat, atur splash native Expo berlatar putih | ☐ |
 | 43 | Versi `@react-navigation` 7, `react-native-screens` 4.4.0, dan `react-native-safe-area-context` 4.12.0 belum dicek terhadap Expo SDK 52 (18) | Jalankan `npx expo install --check` dan samakan versinya | ☐ |
+| 44 | Galat login belum dicatat ke `AppLogger`, sedangkan `LoginViewModel.kt` mencatatnya; modul `crashlog/` belum ada (20) | Tambahkan pencatatan di `useLogin.ts` setelah `AppLogger` selesai (langkah 24) | ☐ |
+| 45 | Judul prompt biometrik di Kotlin tidak seragam: Splash "AumoFinance", Login "Aumo Finance"; versi RN mengikuti keduanya apa adanya (19, 20) | Samakan keduanya di Kotlin dan RN bila diinginkan | ☐ |
+| 46 | Layar Login belum diuji di perangkat: keyboard menutup tombol, tanda centang buatan sendiri, alur biometrik dan pembatalan (20) | Uji di perangkat; bila keyboard menutup form, tambahkan `KeyboardAvoidingView` | ☐ |
 
 ---
 
