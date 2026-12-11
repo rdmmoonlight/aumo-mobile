@@ -9,7 +9,10 @@ import { sessionManager } from '../network/sessionManager';
 //
 // biometricsSecurityLevel 'weak' = BIOMETRIC_WEAK pada Kotlin: cukup untuk gerbang
 // non-kriptografis dan mendukung sensor sidik jari/wajah yang lebih luas.
-export type BiometricResult = { success: true } | { success: false; message: string };
+// cancelled true bila pengguna sendiri membatalkan (tidak perlu ditampilkan sebagai galat).
+export type BiometricResult = { success: true } | { success: false; cancelled: boolean; message: string };
+
+const CANCEL_CODES: string[] = ['user_cancel', 'app_cancel', 'system_cancel'];
 
 export async function isBiometricAvailable(): Promise<boolean> {
   try {
@@ -33,9 +36,11 @@ export async function authenticateBiometric(title: string): Promise<BiometricRes
     if (result.success) return { success: true };
     // Sidik jari/wajah tidak cocok ditangani prompt sistem (pengguna dapat mencoba
     // lagi); yang sampai ke sini adalah galat akhir atau pembatalan pengguna.
-    return { success: false, message: result.error };
+    const cancelled = CANCEL_CODES.includes(result.error);
+    return { success: false, cancelled, message: cancelled ? '' : 'Verifikasi biometrik gagal. Silakan coba lagi.' };
   } catch (error) {
-    return { success: false, message: error instanceof Error ? error.message : 'Biometrik gagal' };
+    const message = error instanceof Error ? error.message : 'Verifikasi biometrik gagal.';
+    return { success: false, cancelled: false, message };
   }
 }
 

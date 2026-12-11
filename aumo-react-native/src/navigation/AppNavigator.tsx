@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AumoColors } from '../ui/theme/colors';
 import { sessionExpiredHandler } from '../network/sessionExpiredHandler';
 import { PlaceholderScreen } from '../ui/components/PlaceholderScreen';
+import { LoginScreen } from '../auth/LoginScreen';
 import { SplashScreen } from '../splash/SplashScreen';
 import { navigationRef } from './navigationRef';
 import type { RootStackParamList } from './routes';
@@ -23,7 +24,6 @@ const navigationTheme: Theme = {
   },
 };
 
-const LoginPlaceholder = () => <PlaceholderScreen title="Login" />;
 const HomePlaceholder = () => <PlaceholderScreen title="Home" />;
 
 export function AppNavigator() {
@@ -45,7 +45,7 @@ export function AppNavigator() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: AumoColors.background } }}
       >
         <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'none' }} />
-        <Stack.Screen name="Login" component={LoginPlaceholder} />
+        <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Home" component={HomePlaceholder} />
       </Stack.Navigator>
     </NavigationContainer>
