@@ -8,6 +8,18 @@ import { HomeScreen } from '../home/HomeScreen';
 import { PlaceholderScreen } from '../ui/components/PlaceholderScreen';
 import { LoginScreen } from '../auth/LoginScreen';
 import { SplashScreen } from '../splash/SplashScreen';
+import { CorrectingEntryPickerScreen } from '../correctingentry/CorrectingEntryPickerScreen';
+import { JournalEntryScreen } from '../journal/JournalEntryScreen';
+import { LedgerScreen } from '../reports/ledgers/LedgerScreen';
+import { ReportsMenuScreen } from '../reports/menu/ReportsMenuScreen';
+import { JournalReportScreen } from '../reports/journals/JournalReportScreen';
+import { TrialBalancesScreen } from '../reports/trialbalances/TrialBalancesScreen';
+import { WorksheetScreen } from '../reports/worksheet/WorksheetScreen';
+import { CashFlowScreen } from '../reports/financials/CashFlowScreen';
+import { ClosingJournalScreen } from '../reports/financials/ClosingJournalScreen';
+import { FinancialPositionScreen } from '../reports/financials/FinancialPositionScreen';
+import { IncomeStatementScreen } from '../reports/financials/IncomeStatementScreen';
+import { RetainedEarningsScreen } from '../reports/financials/RetainedEarningsScreen';
 import { navigationRef } from './navigationRef';
 import type { RootStackParamList } from './routes';
 
@@ -34,11 +46,8 @@ const pending = (name: keyof RootStackParamList, title: string) => ({
   component: () => <PlaceholderScreen title={title} />,
 });
 const PENDING_SCREENS = [
-  pending('JournalEntry', 'Journal Entry'),
-  pending('GeneralJournalReport', 'General Journal'),
   pending('Periods', 'Periode'),
   pending('Coa', 'Chart of Accounts'),
-  pending('ReportsMenu', 'Reports'),
   pending('Settings', 'Pengaturan'),
 ];
 
@@ -64,6 +73,23 @@ export function AppNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        <Stack.Screen name="JournalEntry" component={JournalEntryScreen} />
+        <Stack.Screen name="CorrectingEntryPicker" component={CorrectingEntryPickerScreen} />
+        <Stack.Screen name="ReportsMenu" component={ReportsMenuScreen} />
+        <Stack.Screen name="GeneralJournalReport" component={JournalReportScreen} />
+        <Stack.Screen name="AdjustingJournalReport" component={JournalReportScreen} />
+        <Stack.Screen name="ReversingJournalReport" component={JournalReportScreen} />
+        <Stack.Screen name="GeneralLedgerPermanent" component={LedgerScreen} />
+        <Stack.Screen name="GeneralLedgerTemporary" component={LedgerScreen} />
+        <Stack.Screen name="TrialBalances" component={TrialBalancesScreen} />
+        <Stack.Screen name="AdjustedTrialBalance" component={TrialBalancesScreen} />
+        <Stack.Screen name="PostClosingTrialBalance" component={TrialBalancesScreen} />
+        <Stack.Screen name="Worksheet" component={WorksheetScreen} />
+        <Stack.Screen name="IncomeStatement" component={IncomeStatementScreen} />
+        <Stack.Screen name="RetainedEarnings" component={RetainedEarningsScreen} />
+        <Stack.Screen name="FinancialPosition" component={FinancialPositionScreen} />
+        <Stack.Screen name="CashFlow" component={CashFlowScreen} />
+        <Stack.Screen name="ClosingJournal" component={ClosingJournalScreen} />
         {PENDING_SCREENS.map(({ name, component }) => (
           <Stack.Screen key={name} name={name} component={component} />
         ))}

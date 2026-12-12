@@ -259,6 +259,18 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 48 | Dashboard menampilkan "Belum ada periode dipilih" juga saat request gagal, sama seperti Kotlin, sehingga galat jaringan tidak terbedakan dari periode kosong (21) | Pisahkan keadaan galat (pesan dan tombol coba lagi) dari keadaan tanpa periode | ☐ |
 | 49 | Home memakai `Aptos-Bold` untuk semua bobot tebal (Kotlin: SemiBold, ExtraBold, Black); font hanya punya Regular dan Bold (10, 21) | Terima, atau tambahkan berkas font bobot lain | ☐ |
 | 50 | Home dan Dashboard belum diuji di perangkat: tata letak flex di layar kecil, gradasi kartu, kedip titik status, keyboard tidak relevan (21) | Uji di perangkat kecil dan besar; samakan dengan tampilan Kotlin | ☐ |
+| 51 | Menu Home Periode, Chart of Accounts, dan Pengaturan masih `PlaceholderScreen`, dan panduan 1–25 tidak punya langkah untuk membuatnya; Logout juga belum ada (21, 22) | Tambahkan langkah baru untuk layar Periode, Chart of Accounts, Pengaturan, dan Logout | ☐ |
+| 52 | Daftar akun form jurnal memakai `journal/accountsApi.ts` (`GET /api/v1/chart-of-accounts`) karena modul `coa/` belum ada (23) | Pindahkan tipe `Account` dan pemanggilannya ke `coa/` saat modul Chart of Accounts dibuat | ☐ |
+| 53 | Endpoint Jurnal Pembalik `/api/v1/reports/journals/reversing` masih placeholder di Kotlin, belum dipastikan ada di backend (22) | Pastikan endpoint ada. Bila tidak ada, sembunyikan menu Reversing Journal di Reports | ☐ |
+| 54 | Dropdown Material (jenis jurnal, akun) diganti `OptionPickerModal`; daftar akun panjang belum punya pencarian (23) | Uji dengan banyak akun. Bila sulit dipakai, tambahkan kolom cari | ☐ |
+| 55 | Ikon menu Reports memakai Tabler (`scale`, `buildingBank`, `layoutColumns`, dan lain-lain), bukan ikon Material Kotlin (22) | Bandingkan dengan app Kotlin di perangkat dan ganti glyph yang kurang sesuai | ☐ |
+| 56 | Kolom Debit dan Kredit Neraca Saldo diberi lebar tetap 110 dan rata kanan; Kotlin tanpa lebar tetap sehingga kolom bisa tidak sejajar (22) | Tetapkan satu keputusan. Bila lebar tetap dipakai, samakan di Kotlin | ☐ |
+| 57 | Layar laporan kosong tanpa pesan saat request gagal (hasil `null`), sama seperti Kotlin; galat jaringan tidak terbedakan dari data kosong (22) | Tambahkan keadaan galat dengan pesan dan tombol coba lagi, bersama butir 48 | ☐ |
+| 58 | Hook laporan dan form jurnal belum mencatat galat ke `AppLogger`, sedangkan ViewModel Kotlin mencatatnya (22, 23) | Tambahkan pencatatan setelah modul crash log selesai (langkah 24), bersama butir 44 | ☐ |
+| 59 | `AumoButton` baru dibuat (tinggi minimum 48) dan hanya dipakai di form jurnal; Login dan Home belum memakainya (23) | Audit tombol di Login dan Home, ganti dengan `AumoButton` bila sesuai, lalu tutup butir 31 | ☐ |
+| 60 | Mode ubah entri (`entryId`) sudah didukung `useJournalEntry`, tetapi tidak ada layar yang membukanya; Kotlin juga tidak memanggilnya dari layar mana pun (23) | Tentukan apakah mode ubah dipakai. Bila tidak, hapus cabangnya | ☐ |
+| 61 | Form Journal Entry dan laporan belum diuji di perangkat: keyboard menutup tombol Save, kursor pada pemisah ribuan, tanggal, submit ganda, kembali otomatis 1,2 detik, scroll bersarang Kertas Kerja, tampilan SectionList (22, 23) | Uji di perangkat kecil dan besar; bila keyboard menutup form, tambahkan `KeyboardAvoidingView` | ☐ |
+| 62 | Correcting Entry belum diuji terhadap backend: pembalikan debit dan kredit, nomor `CE`, catatan "To correct entry of {tanggal}", penolakan periode ditutup (23) | Jalankan satu koreksi nyata. Pastikan entri asli tidak berubah dan entri baru muncul di daftar | ☐ |
 
 ---
 

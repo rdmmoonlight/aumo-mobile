@@ -19,6 +19,16 @@ export const TablerIcons = {
   lock: '\ueae2',
   calendarOff: '\uee1f',
   circleCheck: '\uea67',
+  arrowLeft: '\uea19',
+  scale: '\uebc2',
+  buildingBank: '\uebe2',
+  layoutColumns: '\uead4',
+  trendingUp: '\ueb43',
+  pigMoney: '\uf38c',
+  chartPie: '\uea5d',
+  cash: '\uea55',
+  receipt: '\uedfd',
+  notebook: '\ueb96',
 } as const;
 
 export type TablerIconName = keyof typeof TablerIcons;
