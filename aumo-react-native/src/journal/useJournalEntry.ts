@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppLogger } from '../crashlog/appLogger';
 import { safeBody } from '../network/safeBody';
 import { SessionExpiredError } from '../network/sessionExpiredHandler';
 import { SnackbarDuration, useSnackbar } from '../ui/components/SnackbarHost';
@@ -44,6 +45,7 @@ export function useJournalEntry(entryId: number | null, correctingSourceId: numb
   const fail = useCallback(
     (error: unknown, fallback: string) => {
       if (error instanceof SessionExpiredError) return;
+      AppLogger.error('JournalEntryViewModel', 'Error tertangkap', error);
       showSnackbar(error instanceof Error && error.message ? error.message : fallback);
     },
     [showSnackbar],
@@ -55,8 +57,9 @@ export function useJournalEntry(entryId: number | null, correctingSourceId: numb
       const body = await safeBody<NextTransactionNumberResponse>(await journalApi.nextTransactionNumber(type, toDateOnlyIso(date)));
       // Hasil basi (jenis atau tanggal sudah berganti) diabaikan.
       if (request === numberRequest.current) setTransactionNumber(body.transactionNumber);
-    } catch {
-      // Kegagalan diabaikan, tanpa pesan ke pengguna (sama seperti Kotlin).
+    } catch (error) {
+      AppLogger.error('JournalEntryViewModel', 'Error tertangkap', error);
+      // Kegagalan tidak ditampilkan ke pengguna (sama seperti Kotlin).
     }
   }, []);
 
@@ -91,8 +94,9 @@ export function useJournalEntry(entryId: number | null, correctingSourceId: numb
       try {
         const body = await safeBody<AccountsResponse>(await accountsApi.list());
         setAccounts((body.accounts ?? []).filter((a) => a.isActive));
-      } catch {
-        // Kegagalan diabaikan, tanpa pesan ke pengguna.
+      } catch (error) {
+        AppLogger.error('JournalEntryViewModel', 'Error tertangkap', error);
+        // Kegagalan tidak ditampilkan ke pengguna.
       }
     })();
     const sourceId = entryId ?? correctingSourceId;

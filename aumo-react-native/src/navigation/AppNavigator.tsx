@@ -20,6 +20,7 @@ import { ClosingJournalScreen } from '../reports/financials/ClosingJournalScreen
 import { FinancialPositionScreen } from '../reports/financials/FinancialPositionScreen';
 import { IncomeStatementScreen } from '../reports/financials/IncomeStatementScreen';
 import { RetainedEarningsScreen } from '../reports/financials/RetainedEarningsScreen';
+import { CrashLogScreen } from '../crashlog/CrashLogScreen';
 import { navigationRef } from './navigationRef';
 import type { RootStackParamList } from './routes';
 
@@ -73,6 +74,7 @@ export function AppNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        <Stack.Screen name="CrashLog" component={CrashLogScreen} />
         <Stack.Screen name="JournalEntry" component={JournalEntryScreen} />
         <Stack.Screen name="CorrectingEntryPicker" component={CorrectingEntryPickerScreen} />
         <Stack.Screen name="ReportsMenu" component={ReportsMenuScreen} />

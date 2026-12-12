@@ -1,3 +1,4 @@
+import { AppLogger } from '../../crashlog/appLogger';
 import { apiClient } from '../../network/apiClient';
 import { safeBody } from '../../network/safeBody';
 import { SessionExpiredError } from '../../network/sessionExpiredHandler';
@@ -60,6 +61,7 @@ export const ledgersApi = {
       return { ok: true, report: body };
     } catch (error) {
       if (error instanceof SessionExpiredError) throw error;
+      AppLogger.error('LedgersApi', 'Error tertangkap', error);
       return { ok: false, message: 'Tidak dapat terhubung ke server.' };
     }
   },

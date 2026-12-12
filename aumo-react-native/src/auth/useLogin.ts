@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { authApi, type LoginResponse } from './authApi';
+import { AppLogger } from '../crashlog/appLogger';
 import { ApiError } from '../network/apiClient';
 import { safeBody } from '../network/safeBody';
 import { sessionManager } from '../network/sessionManager';
@@ -54,6 +55,7 @@ export function useLogin(onSuccess: () => void) {
           setState({ status: 'error', message });
         }
       } catch (error) {
+        AppLogger.error('useLogin', 'Error tertangkap', error);
         setState({ status: 'error', message: error instanceof ApiError ? error.message : 'Koneksi gagal' });
       } finally {
         inFlight.current = false;

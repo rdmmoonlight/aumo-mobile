@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { AppLogger } from '../crashlog/appLogger';
 import { safeBody } from '../network/safeBody';
 import { SingleFlight } from '../network/singleFlight';
 import { dashboardApi, type DashboardSummary } from './dashboardApi';
@@ -15,7 +16,8 @@ export function useDashboard(): DashboardSummary | null {
       let next: DashboardSummary | null;
       try {
         next = await safeBody<DashboardSummary>(await dashboardApi.getSummary());
-      } catch {
+      } catch (error) {
+        AppLogger.error('useDashboard', 'Error tertangkap', error);
         // Sesi berakhir ditangani sessionExpiredHandler; galat lain menampilkan keadaan kosong.
         next = null;
       }

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { AppLogger } from '../crashlog/appLogger';
 import { safeBody } from '../network/safeBody';
 import { SingleFlight } from '../network/singleFlight';
 
@@ -18,7 +19,8 @@ export function useReport<T>(fetcher: () => Promise<Response>): T | null {
       let next: T | null;
       try {
         next = await safeBody<T>(await fetcherRef.current());
-      } catch {
+      } catch (error) {
+        AppLogger.error('useReport', 'Error tertangkap', error);
         next = null;
       }
       if (!signal.aborted) setReport(next);

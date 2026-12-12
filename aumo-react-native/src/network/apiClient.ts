@@ -1,3 +1,4 @@
+import { AppLogger } from '../crashlog/appLogger';
 import { sessionManager } from './sessionManager';
 import { SessionExpiredError, sessionExpiredHandler } from './sessionExpiredHandler';
 
@@ -75,6 +76,12 @@ async function send(method: Method, path: string, options: RequestOptions): Prom
 // pengguna diarahkan ke Login, dan pemanggil dihentikan dengan SessionExpiredError.
 async function request(method: Method, path: string, options: RequestOptions = {}): Promise<Response> {
   const response = await send(method, path, options);
+  // Hanya method, path, dan status: tanpa query, body, atau token (padanan ApiClient.kt).
+  if (response.status >= 400) {
+    const message = `${method} ${path} -> ${response.status}`;
+    if (response.status >= 500) AppLogger.error('HTTP', message);
+    else AppLogger.warn('HTTP', message);
+  }
   if (sessionExpiredHandler.isSessionExpiry(response.status, path)) {
     sessionExpiredHandler.handle();
     throw new SessionExpiredError();

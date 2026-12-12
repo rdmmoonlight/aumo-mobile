@@ -1,3 +1,4 @@
+import { AppLogger } from '../../crashlog/appLogger';
 import { apiClient } from '../../network/apiClient';
 import { safeBody } from '../../network/safeBody';
 import { SessionExpiredError } from '../../network/sessionExpiredHandler';
@@ -64,6 +65,7 @@ export async function loadJournalReport(call: () => Promise<Response>): Promise<
     return { ok: true, body };
   } catch (error) {
     if (error instanceof SessionExpiredError) return null;
+    AppLogger.error('JournalReportViewModel', 'Error tertangkap', error);
     return { ok: false, message: error instanceof Error && error.message ? error.message : 'Connection failed.' };
   }
 }

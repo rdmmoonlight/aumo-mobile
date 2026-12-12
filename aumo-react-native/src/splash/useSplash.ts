@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { authenticateBiometric, isBiometricAvailable } from '../auth/biometric';
 import { sessionStore } from '../network/sessionStore';
+import { appUpdateService } from '../update/appUpdateService';
 
 // Padanan SplashActivity.kt. Durasi splash 1200 ms, lalu cek sesi tersimpan:
 // - Ada sesi + biometrik AKTIF -> minta biometrik dulu, sukses baru ke Home. Batal atau
@@ -28,6 +29,8 @@ async function decideDestination(): Promise<SplashDestination> {
 export function useSplash(onDone: (destination: SplashDestination) => void): void {
   useEffect(() => {
     let cancelled = false;
+    // Cek pembaruan senyap, tidak menahan Splash (padanan SplashActivity.kt).
+    appUpdateService.checkForUpdateSilently().catch(() => undefined);
     (async () => {
       await new Promise<void>((resolve) => setTimeout(resolve, SPLASH_DURATION_MS));
       const destination = await decideDestination().catch((): SplashDestination => 'Login');
