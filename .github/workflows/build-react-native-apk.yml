@@ -1,19 +1,35 @@
 name: React Native APK Build
 
+# Dua mode:
+# - push ke aumo-react-native/** : build uji, APK bertanda tangan debug bawaan template
+#   Expo, hanya diunggah sebagai artifact (tanpa rilis).
+# - manual (workflow_dispatch)   : build resmi. APK ditandatangani ulang dengan keystore
+#   dari secret repo (sama seperti android-build.yml) lalu diterbitkan sebagai rilis
+#   GitHub bertag vYY.M.N.RN.
 on:
   workflow_dispatch: {}
+  push:
+    paths:
+      - 'aumo-react-native/**'
+      - '.github/workflows/build-react-native-apk.yml'
 
+# Event ikut menjadi kunci, supaya push tidak membatalkan build rilis yang sedang berjalan.
 concurrency:
-  group: react-native-apk-${{ github.ref }}
+  group: react-native-apk-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   build-apk:
     name: Build APK (React Native)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: aumo-react-native
+    env:
+      IS_RELEASE: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +43,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: aumo-react-native/.nvmrc
+          cache: pnpm
+          cache-dependency-path: aumo-react-native/pnpm-lock.yaml
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -92,9 +110,66 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
+      - name: Kumpulkan APK hasil build
+        run: |
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/release/*.apk apk-out/aumo-react-native.apk
+
+      # --- Hanya build resmi (manual) ---
+      - name: Decode keystore
+        if: env.IS_RELEASE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS, atau ANDROID_KEYSTORE_PASSWORD belum diisi."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > release-key.jks
+
+      # APK dari template Expo sudah bertanda tangan debug; apksigner menggantinya dengan
+      # tanda tangan keystore rilis. Hasilnya diverifikasi dan sertifikatnya dicetak.
+      - name: Zipalign & sign APK
+        if: env.IS_RELEASE == 'true'
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/zipalign" -p 4 apk-out/aumo-react-native.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release-key.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --key-pass "pass:$KEYSTORE_PASSWORD" \
+            --out apk-out/aumo-react-native.apk \
+            aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs apk-out/aumo-react-native.apk
+
+      - name: Bersihkan file sementara & keystore
+        if: always() && env.IS_RELEASE == 'true'
+        run: rm -f release-key.jks aligned.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: aumo-react-native-apk
-          path: aumo-react-native/android/app/build/outputs/apk/release/*.apk
+          path: aumo-react-native/apk-out/aumo-react-native.apk
           if-no-files-found: error
+          retention-days: 3
+
+      # make_latest false: rilis RN tidak boleh menjadi "latest", karena app Kotlin memakai
+      # releases/latest untuk cek update dan android-build.yml memakai gh release view.
+      - name: Publish GitHub Release
+        if: env.IS_RELEASE == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.app_version }}
+          name: Aumo React Native v${{ steps.version.outputs.app_version }}
+          body: "Rilisan otomatis React Native, build ke-${{ github.run_number }}."
+          files: aumo-react-native/apk-out/aumo-react-native.apk
+          make_latest: 'false'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

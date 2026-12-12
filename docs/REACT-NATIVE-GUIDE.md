@@ -209,19 +209,27 @@ Pembaruan: padanan `AppUpdateService`, cek GitHub Releases lalu tawarkan
 unduh APK baru.
 
 **25. Bangun APK lewat GitHub Actions.**
-Workflow: `.github/workflows/react-native-apk.yml`.
+Workflow: `.github/workflows/build-react-native-apk.yml`.
 
 | Tahap | Perintah |
 |---|---|
-| Setup | Node 26, JDK 17, Gradle |
-| Dependensi | `pnpm install` |
-| Proyek native | `npx expo prebuild --platform android --no-install` |
+| Setup | Node 26 (`.nvmrc`), pnpm, JDK 17, Gradle |
+| Versi | CalVer `yy.M.N.RN`, dilanjutkan dari rilis terakhir bertag `*.RN` |
+| Dependensi | `pnpm install --frozen-lockfile` |
+| Proyek native | `pnpm exec expo prebuild --platform android --no-install` |
 | Build | `./gradlew assembleRelease --no-daemon` |
-| Hasil | artifact `aumo-react-native-apk` |
+| Tanda tangan | hanya build manual: `zipalign` + `apksigner` dengan keystore dari secret repo |
+| Hasil | artifact `aumo-react-native-apk`; build manual juga menerbitkan rilis `vYY.M.N.RN` |
 
-Pemicu: manual (`workflow_dispatch`) dan push ke `aumo-react-native/**`.
-Untuk rilis resmi, tambahkan tahap tanda tangan dengan keystore dari
-secret repo, seperti pada `android-build.yml`.
+Dua mode:
+
+- Push ke `aumo-react-native/**`: build uji. APK bertanda tangan debug bawaan
+  template Expo, hanya diunggah sebagai artifact.
+- Manual (`workflow_dispatch`): build resmi. APK ditandatangani ulang dengan
+  secret `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, dan
+  `ANDROID_KEYSTORE_PASSWORD` (sama seperti `android-build.yml`), lalu
+  diterbitkan sebagai rilis GitHub dengan `make_latest: false` agar tidak
+  menjadi "latest" bagi app Kotlin.
 
 ## Fase G — Finishing (Langkah 26 dan seterusnya)
 
@@ -272,8 +280,8 @@ Format setiap butir: **Temuan** (asal langkah), lalu **Tindakan**.
 | 61 | Form Journal Entry dan laporan belum diuji di perangkat: keyboard menutup tombol Save, kursor pada pemisah ribuan, tanggal, submit ganda, kembali otomatis 1,2 detik, scroll bersarang Kertas Kerja, tampilan SectionList (22, 23) | Uji di perangkat kecil dan besar; bila keyboard menutup form, tambahkan `KeyboardAvoidingView` | ☐ |
 | 62 | Correcting Entry belum diuji terhadap backend: pembalikan debit dan kredit, nomor `CE`, catatan "To correct entry of {tanggal}", penolakan periode ditutup (23) | Jalankan satu koreksi nyata. Pastikan entri asli tidak berubah dan entri baru muncul di daftar | ☐ |
 | 63 | Route `CrashLog` sudah terdaftar tetapi belum ada tombol untuk membukanya; sakelar Auto-Update (`appUpdateService.isAutoUpdateEnabled` dan `setAutoUpdateEnabled`) belum punya layar (24) | Hubungkan keduanya ke layar Pengaturan saat dibuat (butir 51) | ☐ |
-| 64 | Rilis RN dan Kotlin berbagi satu daftar rilis. `AppUpdateService.kt` memakai `releases/latest` dan `android-build.yml` memakai `gh release view`; bila rilis RN menjadi "latest", app Kotlin ditawari APK RN dan penghitung versi Kotlin kacau (24, 25) | Terbitkan rilis RN dengan `make_latest: false`. Ubah cek update dan penghitung versi di Kotlin agar mengabaikan tag berakhiran `.RN` | ☐ |
-| 65 | Workflow RN baru mengunggah artifact dan belum menerbitkan rilis `vYY.M.N.RN` beserta berkas `.apk`; cek update tidak menemukan apa pun sebelum itu (24, 25) | Kerjakan pada langkah 25: tanda tangani APK dengan keystore yang sama dan terbitkan rilis | ☐ |
+| 64 | Rilis RN dan Kotlin berbagi satu daftar rilis. `AppUpdateService.kt` memakai `releases/latest` dan `android-build.yml` memakai `gh release view`; bila rilis RN menjadi "latest", app Kotlin ditawari APK RN dan penghitung versi Kotlin kacau (24, 25) | Workflow RN sudah menerbitkan rilis dengan `make_latest: false`; kode Kotlin tidak diubah. Setelah rilis RN pertama terbit, pastikan `releases/latest` masih menunjuk rilis Kotlin dan penghitung versi Kotlin tidak berubah | ☐ |
+| 65 | Workflow RN baru mengunggah artifact dan belum menerbitkan rilis `vYY.M.N.RN` beserta berkas `.apk`; cek update tidak menemukan apa pun sebelum itu (24, 25) | Sudah ada di workflow (langkah 25). Jalankan build manual sekali, lalu pastikan rilis `.RN` dan berkas `.apk` muncul dan cek update menemukannya | ☐ |
 | 66 | Unduh APK tanpa notifikasi dan progres (Kotlin memakai `DownloadManager`); izin `REQUEST_INSTALL_PACKAGES` ada di `app.json`; versi terpasang dibaca dari `nativeApplicationVersion` (build lokal `1.0.0` tidak pernah dianggap terbaru) (24) | Uji di perangkat: dialog tawaran, unduhan, layar izin "aplikasi tidak dikenal", pemasangan, dan pembaruan atas versi lama dengan tanda tangan sama | ☐ |
 | 67 | Hanya galat JavaScript lewat `ErrorUtils` yang dicatat; promise rejection tak tertangani dan crash native belum tercatat, dan log crash ditulis asinkron (tunggu maksimal 1,5 detik) sehingga bisa gagal tertulis bila proses cepat mati (24) | Uji dengan melempar galat di build release. Bila perlu, tambahkan pelacak promise rejection | ☐ |
 | 68 | `pnpm-lock.yaml` dibuat ulang (pnpm 9) setelah menambah `expo-application`, `expo-clipboard`, `expo-file-system`, `expo-intent-launcher`; perubahannya besar (24) | Pastikan `pnpm install --frozen-lockfile` lolos di CI, dan jalankan `npx expo install --check` bersama butir 43 dan 47 | ☐ |
